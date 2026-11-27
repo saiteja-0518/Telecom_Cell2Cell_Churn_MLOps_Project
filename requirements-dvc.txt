@@ -1,0 +1,13 @@
+dvc>=3.58.0
+mlflow
+optuna>=4.0.0
+optuna-integration
+scikit-learn>=1.7.0
+pandas>=2.3.0
+numpy>=2.3.0
+scipy>=1.15.0
+pyyaml>=6.0.2
+joblib>=1.4.0
+pytest
+streamlit>=1.41.0
+tabulate

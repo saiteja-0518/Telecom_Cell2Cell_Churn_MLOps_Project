@@ -1,0 +1,16 @@
+myenv/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.git/
+.github/
+.dvc/
+mlruns/
+mlartifacts/
+mlflow.db
+data/*
+!data/processed/
+data/processed/*
+!data/processed/X_train.csv
+tests/

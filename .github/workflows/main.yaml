@@ -1,0 +1,163 @@
+name: Telecom Cell2Cell Churn MLOps CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.14"
+  IMAGE_NAME: telecom-churn-streamlit-app
+  MIN_ACCURACY: "0.70"   # minimum champion TEST accuracy for Cell2Cell churn
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dvc.txt
+
+      - name: Install training and testing dependencies
+        run: |
+          pip install -r requirements-dvc.txt
+
+      - name: Run DVC pipeline (train, compare, select champion, evaluate)
+        run: dvc repro
+
+      - name: Run unit and integration tests (pytest)
+        run: |
+          if [ -d "tests" ]; then
+            pytest tests/ -v
+          else
+            echo "No tests/ directory found, skipping pytest."
+          fi
+
+      - name: Show metrics
+        run: dvc metrics show
+
+      - name: Run data drift monitoring baseline
+        run: python src/monitor_drift.py
+
+      - name: Publish model comparison to job summary
+        if: always()
+        run: |
+          if [ -f reports/model_comparison.md ]; then
+            cat reports/model_comparison.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Quality gate (accuracy, overfitting gap, selection sanity)
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          import yaml
+
+          metrics = json.load(open("reports/metrics.json"))
+          selection = json.load(open("reports/model_selection.json"))
+          params = yaml.safe_load(open("params.yaml"))
+
+          min_acc = float(os.environ["MIN_ACCURACY"])
+          max_gap = float(params["selection"]["max_accuracy_gap_pct"])
+
+          test_acc = metrics.get("test_accuracy", metrics.get("accuracy", 0.0))
+          champ_details = selection.get("champion_details", selection)
+          champion = selection.get("champion_model", champ_details.get("model", "unknown"))
+          gap = float(champ_details.get("accuracy_gap_pct", 0.0))
+
+          print(f"Champion      : {champion}")
+          print(f"Test accuracy : {test_acc:.4f} (min {min_acc})")
+          print(f"Accuracy gap  : {gap:.2f} pp (must be < {max_gap})")
+
+          failures = []
+          if test_acc < min_acc:
+              failures.append(f"test accuracy {test_acc:.4f} below minimum {min_acc}")
+          if gap >= max_gap:
+              failures.append(f"champion accuracy gap {gap:.2f}pp not strictly below threshold {max_gap}pp")
+
+          if failures:
+              print("QUALITY GATE FAILED: " + "; ".join(failures))
+              sys.exit(1)
+          print("Quality gate passed")
+          PY
+
+      - name: Upload champion model, metadata, and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-artifacts
+          path: |
+            models/model.pkl
+            models/feature_metadata.json
+            reports/metrics.json
+            reports/evaluation_details.json
+            reports/model_selection.json
+            reports/model_comparison.csv
+            reports/model_comparison.md
+            reports/drift_report.json
+          if-no-files-found: warn
+
+  docker:
+    needs: train
+    runs-on: ubuntu-latest
+    env:
+      HAS_DOCKERHUB: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download champion model and artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: model-artifacts
+          path: artifacts
+
+      - name: Place artifacts where the Dockerfile expects them
+        run: |
+          mkdir -p models reports
+          cp artifacts/models/model.pkl models/model.pkl
+          cp artifacts/models/feature_metadata.json models/feature_metadata.json
+          cp -r artifacts/reports/* reports/ 2>/dev/null || true
+
+      - name: Build image
+        run: docker build -t $IMAGE_NAME:latest .
+
+      - name: Smoke test the container
+        run: |
+          docker run -d --name telecom-churn-app -p 8501:8501 $IMAGE_NAME:latest
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8501/_stcore/health; then
+              echo; echo "App is healthy"; exit 0
+            fi
+            sleep 2
+          done
+          echo "App did not become healthy"; docker logs telecom-churn-app; exit 1
+
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push' && env.HAS_DOCKERHUB == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push image
+        if: github.event_name == 'push' && env.HAS_DOCKERHUB == 'true'
+        run: |
+          IMAGE=${{ secrets.DOCKERHUB_USERNAME }}/$IMAGE_NAME
+          docker tag $IMAGE_NAME:latest $IMAGE:latest
+          docker tag $IMAGE_NAME:latest $IMAGE:${{ github.sha }}
+          docker push $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}

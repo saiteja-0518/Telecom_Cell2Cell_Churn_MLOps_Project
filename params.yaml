@@ -1,0 +1,32 @@
+experiment_name: telecom_cell2cell_churn
+tracking_uri: sqlite:///mlflow.db
+random_state: 42
+test_size: 0.2
+cv_folds: 5
+n_trials: 12
+n_trials_heavy: 5
+
+data:
+  raw_path: data/raw/cell2celltrain_cleaned.csv
+  ingested_path: data/ingested/cell2cell.csv
+  processed_dir: data/processed
+  target_col: Churn
+  drop_cols:
+    - CustomerID
+    - ServiceArea
+
+selection:
+  max_accuracy_gap_pct: 5.0
+  accuracy_tolerance_pct: 1.0
+  gap_penalty_in_search: true
+  gap_penalty_weight: 1.0
+  fallback_if_none_eligible: smallest_gap
+  weights:
+    model_size_mb: 0.4
+    training_time_seconds: 0.3
+    prediction_time_ms: 0.3
+
+measurement:
+  training_time_repeats: 1
+  prediction_n_samples: 100
+  prediction_repeats: 3

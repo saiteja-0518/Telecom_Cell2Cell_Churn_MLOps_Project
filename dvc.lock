@@ -1,0 +1,179 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: data/raw/cell2celltrain_cleaned.csv
+      hash: md5
+      md5: e98e66393177915d96507cd1daaebebc
+      size: 12655591
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: 6c07fec201a9b368331819053c9d7254
+      size: 894
+    params:
+      params.yaml:
+        data.ingested_path: data/ingested/cell2cell.csv
+        data.raw_path: data/raw/cell2celltrain_cleaned.csv
+        data.target_col: Churn
+    outs:
+    - path: data/ingested/cell2cell.csv
+      hash: md5
+      md5: c289c893746bd6a15bebed0512ffd5a7
+      size: 12706639
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - path: data/ingested/cell2cell.csv
+      hash: md5
+      md5: c289c893746bd6a15bebed0512ffd5a7
+      size: 12706639
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 2928a48353409d23cca51607596ac58f
+      size: 1350
+    params:
+      params.yaml:
+        data.drop_cols:
+        - CustomerID
+        - ServiceArea
+        data.ingested_path: data/ingested/cell2cell.csv
+        data.processed_dir: data/processed
+        data.target_col: Churn
+        random_state: 42
+        test_size: 0.2
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: c71e73ab91d11bf8deaba4008af327a2
+      size: 2345246
+    - path: data/processed/train.csv
+      hash: md5
+      md5: eabf17c2363fd1bdb1bcc98df5ffeb63
+      size: 9377627
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: c71e73ab91d11bf8deaba4008af327a2
+      size: 2345246
+    - path: data/processed/train.csv
+      hash: md5
+      md5: eabf17c2363fd1bdb1bcc98df5ffeb63
+      size: 9377627
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: ff48c89bf996463609235c5da734228e
+      size: 2093
+    params:
+      params.yaml:
+        data.processed_dir: data/processed
+        data.target_col: Churn
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: d9a1799a46ebcfc3d7fbbbed84543534
+      size: 2874066
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 732aead830cca3fe5d7fe9693033fb16
+      size: 11498618
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 2ec5076e034029bdbc55846221728752
+      size: 30637
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 8403927e55725509ebdbd0671d29bf91
+      size: 122518
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 732aead830cca3fe5d7fe9693033fb16
+      size: 11498618
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 8403927e55725509ebdbd0671d29bf91
+      size: 122518
+    - path: src/model_building.py
+      hash: md5
+      md5: a5911988f053a542769778850ec0c836
+      size: 13326
+    params:
+      params.yaml:
+        cv_folds: 5
+        experiment_name: telecom_cell2cell_churn
+        measurement:
+          training_time_repeats: 1
+          prediction_n_samples: 100
+          prediction_repeats: 3
+        n_trials: 12
+        n_trials_heavy: 5
+        random_state: 42
+        selection:
+          max_accuracy_gap_pct: 5.0
+          accuracy_tolerance_pct: 1.0
+          gap_penalty_in_search: true
+          gap_penalty_weight: 1.0
+          fallback_if_none_eligible: smallest_gap
+          weights:
+            model_size_mb: 0.4
+            training_time_seconds: 0.3
+            prediction_time_ms: 0.3
+        tracking_uri: sqlite:///mlflow.db
+    outs:
+    - path: models/feature_metadata.json
+      hash: md5
+      md5: 5f46b20990b48dd7539b3899d3779866
+      size: 7563
+    - path: models/model.pkl
+      hash: md5
+      md5: b4925c0e820ea28a1db7078227679c9d
+      size: 14340
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: a80555c3cd5e044b617bc23379b139bd
+      size: 455
+    - path: reports/model_comparison.md
+      hash: md5
+      md5: 4fe03d38dcdfc81b902641d38b2dd58c
+      size: 1371
+    - path: reports/model_selection.json
+      hash: md5
+      md5: 970b367da7404cb9107df3e065063eff
+      size: 3676
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: d9a1799a46ebcfc3d7fbbbed84543534
+      size: 2874066
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: 2ec5076e034029bdbc55846221728752
+      size: 30637
+    - path: models/model.pkl
+      hash: md5
+      md5: b4925c0e820ea28a1db7078227679c9d
+      size: 14340
+    - path: src/model_evaluation.py
+      hash: md5
+      md5: fe12a9a070205632a5bf9739f00f1ff6
+      size: 1990
+    params:
+      params.yaml:
+        experiment_name: telecom_cell2cell_churn
+        tracking_uri: sqlite:///mlflow.db
+    outs:
+    - path: reports/evaluation_details.json
+      hash: md5
+      md5: 470494ef6cc50d6f93c20d5e393cc584
+      size: 1011
+    - path: reports/metrics.json
+      hash: md5
+      md5: ed73adf413388a359476dfc42ffdf946
+      size: 135
