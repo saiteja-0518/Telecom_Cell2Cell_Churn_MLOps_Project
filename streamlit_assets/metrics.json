@@ -1,0 +1,7 @@
+{
+  "test_accuracy": 0.7148,
+  "test_precision": 0.6389,
+  "test_recall": 0.0235,
+  "test_f1": 0.0452,
+  "test_roc_auc": 0.6149
+}

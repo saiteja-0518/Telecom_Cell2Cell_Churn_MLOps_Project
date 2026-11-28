@@ -1,0 +1,7 @@
+model,cv_train_accuracy,cv_val_accuracy,accuracy_gap_pct,eligible,model_size_mb,training_time_seconds,prediction_time_ms
+KNN,0.7236,0.7053,1.83,True,12.3717,0.636,300.559
+DecisionTree,0.7152,0.7146,0.05,True,0.0137,2.032,28.095
+SVM,0.7113,0.7107,0.06,True,0.016,3.219,28.264
+GaussianNB,0.5384,0.5324,0.61,True,0.0153,1.55,25.314
+RandomForest,0.7461,0.7168,2.92,True,28.5513,6.575,149.899
+GradientBoosting,0.7548,0.7212,3.36,True,0.263,2.773,50.882

@@ -13,8 +13,22 @@ st.set_page_config(
 )
 
 
+def resolve_asset(asset_name: str, fallback_path: str) -> str:
+    asset_path = os.path.join("streamlit_assets", asset_name)
+    return asset_path if os.path.exists(asset_path) else fallback_path
+
+
+MODEL_PATH = resolve_asset("model.pkl", "models/model.pkl")
+META_PATH = resolve_asset("feature_metadata.json", "models/feature_metadata.json")
+METRICS_PATH = resolve_asset("metrics.json", "reports/metrics.json")
+SELECTION_PATH = resolve_asset("model_selection.json", "reports/model_selection.json")
+COMP_CSV_PATH = resolve_asset("model_comparison.csv", "reports/model_comparison.csv")
+REF_DATA_PATH = resolve_asset("X_train.csv", "data/processed/X_train.csv")
+DRIFT_REPORT_PATH = resolve_asset("drift_report.json", "reports/drift_report.json")
+
+
 @st.cache_resource
-def load_model(path: str = "models/model.pkl"):
+def load_model(path: str):
     return joblib.load(path)
 
 
@@ -66,15 +80,15 @@ def render_cat_input(col: str, info: dict):
 def main():
     st.title("Telecom Customer Churn Prediction")
 
-    if not os.path.exists("models/model.pkl") or not os.path.exists("models/feature_metadata.json"):
+    if not os.path.exists(MODEL_PATH) or not os.path.exists(META_PATH):
         st.error("Model artifacts not found. Run `dvc repro` first.")
         return
 
-    model = load_model("models/model.pkl")
-    meta = load_json("models/feature_metadata.json")
-    metrics = load_json("reports/metrics.json")
-    selection = load_json("reports/model_selection.json")
-    comp_df = load_csv("reports/model_comparison.csv")
+    model = load_model(MODEL_PATH)
+    meta = load_json(META_PATH)
+    metrics = load_json(METRICS_PATH)
+    selection = load_json(SELECTION_PATH)
+    comp_df = load_csv(COMP_CSV_PATH)
 
     engineered_cols = {"RevenuePerMinute", "DroppedBlockedRatio", "RecurringChargeShare"}
     raw_num_cols = [c for c in meta["numeric"].keys() if c not in engineered_cols]
@@ -200,17 +214,19 @@ def main():
             st.write("")
             run_clicked = st.button("Run Drift Check", type="primary", use_container_width=True)
 
+        active_drift_path = "reports/drift_report.json" if os.path.exists("reports/drift_report.json") else DRIFT_REPORT_PATH
+
         if run_clicked:
-            ref_path = "data/processed/X_train.csv"
             cur_path = PROD_LOG_PATH if os.path.exists(PROD_LOG_PATH) else "data/processed/X_test.csv"
-            if os.path.exists(ref_path) and os.path.exists(cur_path):
-                report = detect_drift(pd.read_csv(ref_path), pd.read_csv(cur_path))
+            if os.path.exists(REF_DATA_PATH) and os.path.exists(cur_path):
+                report = detect_drift(pd.read_csv(REF_DATA_PATH), pd.read_csv(cur_path))
                 os.makedirs("reports", exist_ok=True)
                 with open("reports/drift_report.json", "w") as f:
                     json.dump(report, f, indent=2)
+                active_drift_path = "reports/drift_report.json"
                 st.cache_data.clear()
 
-        drift_report = load_json("reports/drift_report.json")
+        drift_report = load_json(active_drift_path)
         if drift_report:
             drifted_cnt = drift_report["drifted_features_count"]
             total_cnt = drift_report["total_features_checked"]

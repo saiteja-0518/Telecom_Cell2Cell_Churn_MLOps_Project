@@ -1,0 +1,403 @@
+{
+  "numeric": {
+    "MonthlyRevenue": {
+      "min": -6.17,
+      "max": 1223.38,
+      "median": 48.46,
+      "is_int": false
+    },
+    "MonthlyMinutes": {
+      "min": 0.0,
+      "max": 7359.0,
+      "median": 366.0,
+      "is_int": false
+    },
+    "TotalRecurringCharge": {
+      "min": -11.0,
+      "max": 400.0,
+      "median": 45.0,
+      "is_int": false
+    },
+    "DirectorAssistedCalls": {
+      "min": 0.0,
+      "max": 159.39,
+      "median": 0.25,
+      "is_int": false
+    },
+    "OverageMinutes": {
+      "min": 0.0,
+      "max": 4321.0,
+      "median": 3.0,
+      "is_int": false
+    },
+    "RoamingCalls": {
+      "min": 0.0,
+      "max": 1112.4,
+      "median": 0.0,
+      "is_int": false
+    },
+    "PercChangeMinutes": {
+      "min": -3406.0,
+      "max": 5192.0,
+      "median": -5.0,
+      "is_int": false
+    },
+    "PercChangeRevenues": {
+      "min": -1107.7,
+      "max": 2483.5,
+      "median": -0.3,
+      "is_int": false
+    },
+    "DroppedCalls": {
+      "min": 0.0,
+      "max": 221.7,
+      "median": 3.0,
+      "is_int": false
+    },
+    "BlockedCalls": {
+      "min": 0.0,
+      "max": 384.3,
+      "median": 1.0,
+      "is_int": false
+    },
+    "UnansweredCalls": {
+      "min": 0.0,
+      "max": 848.7,
+      "median": 16.3,
+      "is_int": false
+    },
+    "CustomerCareCalls": {
+      "min": 0.0,
+      "max": 327.3,
+      "median": 0.0,
+      "is_int": false
+    },
+    "ThreewayCalls": {
+      "min": 0.0,
+      "max": 66.0,
+      "median": 0.0,
+      "is_int": false
+    },
+    "ReceivedCalls": {
+      "min": 0.0,
+      "max": 2692.4,
+      "median": 52.7,
+      "is_int": false
+    },
+    "OutboundCalls": {
+      "min": 0.0,
+      "max": 644.3,
+      "median": 13.7,
+      "is_int": false
+    },
+    "InboundCalls": {
+      "min": 0.0,
+      "max": 519.3,
+      "median": 2.0,
+      "is_int": false
+    },
+    "PeakCallsInOut": {
+      "min": 0.0,
+      "max": 2090.7,
+      "median": 62.0,
+      "is_int": false
+    },
+    "OffPeakCallsInOut": {
+      "min": 0.0,
+      "max": 1438.0,
+      "median": 35.7,
+      "is_int": false
+    },
+    "DroppedBlockedCalls": {
+      "min": 0.0,
+      "max": 411.7,
+      "median": 5.3,
+      "is_int": false
+    },
+    "CallForwardingCalls": {
+      "min": 0.0,
+      "max": 81.3,
+      "median": 0.0,
+      "is_int": false
+    },
+    "CallWaitingCalls": {
+      "min": 0.0,
+      "max": 212.7,
+      "median": 0.3,
+      "is_int": false
+    },
+    "MonthsInService": {
+      "min": 6.0,
+      "max": 61.0,
+      "median": 16.0,
+      "is_int": true
+    },
+    "UniqueSubs": {
+      "min": 1.0,
+      "max": 18.0,
+      "median": 1.0,
+      "is_int": true
+    },
+    "ActiveSubs": {
+      "min": 0.0,
+      "max": 9.0,
+      "median": 1.0,
+      "is_int": true
+    },
+    "Handsets": {
+      "min": 1.0,
+      "max": 24.0,
+      "median": 1.0,
+      "is_int": false
+    },
+    "HandsetModels": {
+      "min": 1.0,
+      "max": 15.0,
+      "median": 1.0,
+      "is_int": false
+    },
+    "CurrentEquipmentDays": {
+      "min": -5.0,
+      "max": 1812.0,
+      "median": 329.0,
+      "is_int": false
+    },
+    "AgeHH1": {
+      "min": 0.0,
+      "max": 99.0,
+      "median": 36.0,
+      "is_int": false
+    },
+    "AgeHH2": {
+      "min": 0.0,
+      "max": 99.0,
+      "median": 0.0,
+      "is_int": false
+    },
+    "RetentionCalls": {
+      "min": 0.0,
+      "max": 4.0,
+      "median": 0.0,
+      "is_int": true
+    },
+    "RetentionOffersAccepted": {
+      "min": 0.0,
+      "max": 3.0,
+      "median": 0.0,
+      "is_int": true
+    },
+    "ReferralsMadeBySubscriber": {
+      "min": 0.0,
+      "max": 35.0,
+      "median": 0.0,
+      "is_int": true
+    },
+    "IncomeGroup": {
+      "min": 0.0,
+      "max": 9.0,
+      "median": 5.0,
+      "is_int": true
+    },
+    "AdjustmentsToCreditRating": {
+      "min": 0.0,
+      "max": 25.0,
+      "median": 0.0,
+      "is_int": true
+    },
+    "RevenuePerMinute": {
+      "min": -0.011886792452830188,
+      "max": 46.82,
+      "median": 0.13323529411764706,
+      "is_int": false
+    },
+    "DroppedBlockedRatio": {
+      "min": 0.0,
+      "max": 59.0,
+      "median": 0.23054755043227665,
+      "is_int": false
+    },
+    "RecurringChargeShare": {
+      "min": -0.28765690376569036,
+      "max": 4.615384615384615,
+      "median": 0.9201324990798675,
+      "is_int": false
+    }
+  },
+  "categorical": {
+    "ChildrenInHH": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "HandsetRefurbished": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "HandsetWebCapable": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "Yes"
+    },
+    "TruckOwner": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "RVOwner": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "Homeownership": {
+      "options": [
+        "Known",
+        "Unknown"
+      ],
+      "default": "Known"
+    },
+    "BuysViaMailOrder": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "RespondsToMailOffers": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "OptOutMailings": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "NonUSTravel": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "OwnsComputer": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "HasCreditCard": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "Yes"
+    },
+    "NewCellphoneUser": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "NotNewCellphoneUser": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "OwnsMotorcycle": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "HandsetPrice": {
+      "options": [
+        "10",
+        "100",
+        "130",
+        "150",
+        "180",
+        "200",
+        "240",
+        "250",
+        "30",
+        "300",
+        "40",
+        "400",
+        "500",
+        "60",
+        "80",
+        "Unknown"
+      ],
+      "default": "Unknown"
+    },
+    "MadeCallToRetentionTeam": {
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "default": "No"
+    },
+    "CreditRating": {
+      "options": [
+        "1-Highest",
+        "2-High",
+        "3-Good",
+        "4-Medium",
+        "5-Low",
+        "6-VeryLow",
+        "7-Lowest"
+      ],
+      "default": "2-High"
+    },
+    "PrizmCode": {
+      "options": [
+        "Other",
+        "Rural",
+        "Suburban",
+        "Town"
+      ],
+      "default": "Other"
+    },
+    "Occupation": {
+      "options": [
+        "Clerical",
+        "Crafts",
+        "Homemaker",
+        "Other",
+        "Professional",
+        "Retired",
+        "Self",
+        "Student"
+      ],
+      "default": "Other"
+    },
+    "MaritalStatus": {
+      "options": [
+        "No",
+        "Unknown",
+        "Yes"
+      ],
+      "default": "Unknown"
+    }
+  }
+}
