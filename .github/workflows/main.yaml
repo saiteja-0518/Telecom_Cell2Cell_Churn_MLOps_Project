@@ -108,6 +108,7 @@ jobs:
             reports/model_comparison.csv
             reports/model_comparison.md
             reports/drift_report.json
+            data/processed/X_train.csv
           if-no-files-found: warn
 
   docker:
@@ -127,10 +128,11 @@ jobs:
 
       - name: Place artifacts where the Dockerfile expects them
         run: |
-          mkdir -p models reports
+          mkdir -p models reports data/processed
           cp artifacts/models/model.pkl models/model.pkl
           cp artifacts/models/feature_metadata.json models/feature_metadata.json
           cp -r artifacts/reports/* reports/ 2>/dev/null || true
+          cp artifacts/data/processed/X_train.csv data/processed/X_train.csv
 
       - name: Build image
         run: docker build -t $IMAGE_NAME:latest .
