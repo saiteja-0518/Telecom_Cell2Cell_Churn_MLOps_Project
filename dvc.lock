@@ -135,16 +135,16 @@ stages:
       size: 14340
     - path: reports/model_comparison.csv
       hash: md5
-      md5: a80555c3cd5e044b617bc23379b139bd
+      md5: f8685e2a5c3257e59e87408d140bbe78
       size: 455
     - path: reports/model_comparison.md
       hash: md5
-      md5: 4fe03d38dcdfc81b902641d38b2dd58c
+      md5: cc73591346435888080100c1bb89db27
       size: 1371
     - path: reports/model_selection.json
       hash: md5
-      md5: 970b367da7404cb9107df3e065063eff
-      size: 3676
+      md5: 49acf74749496cbfa9fe1b3d8ae77e71
+      size: 3675
   model_evaluation:
     cmd: python src/model_evaluation.py
     deps:
